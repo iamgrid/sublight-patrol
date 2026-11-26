@@ -3,9 +3,8 @@
 	require("db_connect.inc");
 	require("settings.inc");
 
-	function mres($string){
-		global $sp_db;
-		return mysqli_real_escape_string($sp_db, $string);
+	function dbErrorMessage($errored_fn, $error_str) {
+		return "Database error in " . $errored_fn . ": " . $error_str;
 	}
 
 	$success = true;
@@ -106,28 +105,62 @@
 								`game_version`,
 								`finisher_stars`,
 								`final_mission_name`
-							) VALUES (
-								'" . mres($input["playerNickname"]) . "',
-								'" . mres($input["playerLocation"]) . "',
-								'" . mres($input["playerUrl"]) . "',
-								'" . mres($input["playerFinishedAtDateTime"]) . "',
-								'" . mres($input["gameDifficulty"]) . "',
-								'" . mres($input["playerFinalFighter"]) . "',
-								'" . mres($input["playerHangarContents"]) . "',
-								'" . mres($input["gameVersion"]) . "',
-								" . intval($input["finisherStars"]) . ",
-								'" . mres($input["finalMissionName"]) . "'
-							);
+							) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 						";
-						$feResult = mysqli_query($sp_db, $feQuery);
-						if ($feResult == false) {
-							$success = false;
-							$responseMessage = "Database error: " . mysqli_error($sp_db);
-						} else {
-							$success = true;
-							$responseMessage = "Finisher entry submitted successfully.";
 
-							mysqli_commit($sp_db);
+						$feStatement = mysqli_prepare($sp_db, $feQuery);
+						if ($feStatement == false) {
+							$success = false;
+							$responseMessage = dbErrorMessage("mysqli_prepare", mysqli_error($sp_db));
+							
+						} else {
+							$playerNickname = $input["playerNickname"];
+							$playerLocation = $input["playerLocation"];
+							$playerUrl = $input["playerUrl"];
+							$playerFinishedAtDateTime = $input["playerFinishedAtDateTime"];
+							$gameDifficulty = $input["gameDifficulty"];
+							$playerFinalFighter = $input["playerFinalFighter"];
+							$playerHangarContents = $input["playerHangarContents"];
+							$gameVersion = $input["gameVersion"];
+							$finisherStars = intval($input["finisherStars"]);
+							$finalMissionName = $input["finalMissionName"];
+
+							$feBindResult = mysqli_stmt_bind_param(
+								$feStatement,
+								"ssssssssis",
+								$playerNickname,
+								$playerLocation,
+								$playerUrl,
+								$playerFinishedAtDateTime,
+								$gameDifficulty,
+								$playerFinalFighter,
+								$playerHangarContents,
+								$gameVersion,
+								$finisherStars,
+								$finalMissionName
+							);
+
+							if ($feBindResult == false) {
+								$success = false;
+								$responseMessage = dbErrorMessage("mysqli_stmt_bind_param", mysqli_stmt_error($feStatement));
+							} else {
+								$feResult = mysqli_stmt_execute($feStatement);
+								if ($feResult == false) {
+									$success = false;
+									$responseMessage = dbErrorMessage("mysqli_stmt_execute", mysqli_stmt_error($feStatement));
+								} else {
+									$success = true;
+									$responseMessage = "Finisher entry submitted successfully.";
+
+									if(!mysqli_commit($sp_db)) {
+										$success = false;
+										$responseMessage = dbErrorMessage("mysqli_commit", mysqli_error($sp_db));
+									}
+
+								}
+							}
+
+							mysqli_stmt_close($feStatement);
 						}
 					}
 				}

@@ -25,9 +25,16 @@
 		</header>
 <?php
 	print "<div class=\"entries\">\n";
-	
-	$feQuery = "SELECT * FROM `sublight_patrol_finishers` WHERE `id` = " . intval($_GET['id']);
-	$feResult = mysqli_query($sp_db, $feQuery);
+
+	$id = isset($_GET["id"]) ? intval($_GET["id"]) : 0;
+
+	$statement = mysqli_prepare(
+		$sp_db,
+		"SELECT * FROM `sublight_patrol_finishers` WHERE `id` = ?"
+	);
+	mysqli_stmt_bind_param($statement, "i", $id);
+	mysqli_stmt_execute($statement);
+	$feResult = mysqli_stmt_get_result($statement);
 
 	if (!$feResult || mysqli_num_rows($feResult) < 1) {
 		print "<p class=\"error\">I apologize, I could not locate the requested plaque.</p>\n";
