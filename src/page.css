@@ -321,6 +321,7 @@ input[type='range']::-ms-thumb {
 	transition: opacity 0.25s ease-in-out;
 	/* transition-delay: 1s; */
 	opacity: 0;
+	height: clamp(240px, 80svh, 550px);
 }
 
 .atp--active main {
@@ -337,6 +338,13 @@ input[type='range']::-ms-thumb {
 	text-align: left;
 	font-size: 11px;
 	width: 300px;
+}
+
+.atp__content {
+	height: calc(100% - 18px);
+	overflow-y: scroll;
+	margin: 6px 0 12px;
+	padding-right: 6px;
 }
 
 .atp main p {
