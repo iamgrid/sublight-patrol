@@ -25,11 +25,13 @@ The project presupposes the presence of a MySQL database with a `sublight_patrol
 ```
 CREATE TABLE `sublight_patrol_finishers` (
   `id` int NOT NULL,
-  `player_nickname` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `player_url` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `player_nickname` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `player_location` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `player_url` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `player_finished_at_datetime` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `player_final_fighter` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `player_final_hangar_contents` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `player_hangar_contents` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `game_difficulty` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'HARD',
   `game_version` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `finisher_stars` int NOT NULL,
   `final_mission_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL
